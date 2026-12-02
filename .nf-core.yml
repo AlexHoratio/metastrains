@@ -1,0 +1,16 @@
+repository_type: pipeline
+
+nf_core_version: 4.2.2
+
+lint: {}
+
+template:
+  org: nf-core
+  name: metastrains
+  description: A pipeline for calling variants and phasing strain haplotypes from
+    metagenomic data.
+  author: Alex Caswell
+  version: 1.0.0dev
+  force: true
+  outdir: .
+  is_nfcore: true
