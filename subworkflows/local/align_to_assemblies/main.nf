@@ -8,14 +8,23 @@ include { MINIMAP2_ALIGN     } from '../../../modules/nf-core/minimap2/align/mai
 workflow ALIGN_TO_ASSEMBLIES {
 
     take:
-    ch_reads       // channel: [ val(meta), path(fastq) ]
-    ch_input_assembly_fasta  // channel: [ val(meta), path(fasta) ]
+    ch_input_for_alignment // channel: [ val(meta), path(reads), path(assembly_fasta), path(assembly_gfa) ]
+    // ch_reads       // channel: [ val(meta), path(fastq) ]
+    // ch_input_assembly_fasta  // channel: [ val(meta), path(fasta) ]
 
     main:
     ch_versions = channel.empty()
+
+    ch_input_assembly_fasta = ch_input_for_alignment.map { meta, _reads, assembly_fasta ->
+        [meta, assembly_fasta]
+    }
     
     MINIMAP2_INDEX ( ch_input_assembly_fasta )
     ch_versions = ch_versions.mix(MINIMAP2_INDEX.out.versions_minimap2)
+
+    ch_reads = ch_input_for_alignment.map { meta, reads, _assembly_fasta ->
+        [meta, reads]
+    }
 
     MINIMAP2_ALIGN ( 
         ch_reads, 

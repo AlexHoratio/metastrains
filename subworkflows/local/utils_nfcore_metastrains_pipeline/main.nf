@@ -109,28 +109,12 @@ workflow PIPELINE_INITIALISATION {
     //
 
     ch_samplesheet = channel.fromList(samplesheetToList(input, "${projectDir}/assets/schema_input.json"))
-
-    // TODO: Better validation later...
-
-    ch_short_reads = ch_samplesheet.map{ meta, short_reads_1, short_reads_2, _long_reads, _assembly_fasta, _assembly_gfa ->
-            tuple(meta, [short_reads_1, short_reads_2])
+        .map { meta, sr1, sr2, lr, fa, gfa ->
+            validateInputSamplesheet(meta, sr1, sr2, lr, fa, gfa)
         }
-        .view()
-
-    ch_long_reads = ch_samplesheet.map{ meta, _short_reads_1, _short_reads_2, long_reads, _assembly_fasta, _assembly_gfa ->
-            tuple(meta, long_reads)
-        }
-        .view()
-
-    ch_input_assemblies = ch_samplesheet.map{ meta, _short_reads_1, _short_reads_2, _long_reads, assembly_fasta, assembly_gfa ->
-            tuple(meta, assembly_fasta, assembly_gfa)
-        }
-        .view()
 
     emit:
-    short_reads = ch_short_reads
-    long_reads = ch_long_reads
-    input_assemblies = ch_input_assemblies
+    samplesheet = ch_samplesheet
     versions    = ch_versions
 }
 
@@ -194,16 +178,12 @@ def validateInputParameters() {
 //
 // Validate channels from input samplesheet
 //
-def validateInputSamplesheet(input) {
-    def (metas, fastqs) = input[1..2]
-
-    // Check that multiple runs of the same sample are of the same datatype i.e. single-end / paired-end
-    def endedness_ok = metas.collect{ meta -> meta.single_end }.unique().size == 1
-    if (!endedness_ok) {
-        error("Please check input samplesheet -> Multiple runs of a sample must be of the same datatype i.e. single-end or paired-end: ${metas[0].id}")
+def validateInputSamplesheet(meta, sr1, sr2, lr, fa, gfa) {
+    if (sr1 && lr) {
+        error("[nf-core/metastrains] ERROR: Short reads and long reads cannot be provided for the same sample: ${meta.id}")
     }
 
-    return [ metas[0], fastqs ]
+    return [ meta, sr1, sr2, lr, fa, gfa]
 }
 //
 // Get attribute from genome config file e.g. fasta

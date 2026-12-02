@@ -21,9 +21,7 @@ include { ALIGN_TO_ASSEMBLIES    } from '../subworkflows/local/align_to_assembli
 workflow METASTRAINS {
 
     take:
-    ch_short_reads // channel: containing a tuple of short_reads_1 and short_reads_2
-    ch_long_reads  // channel: containing long_reads
-    ch_input_assemblies // channel: containing assembly_fasta and assembly_gfa
+    ch_samplesheet // channel: [ val(meta), path(short_reads_1), path(short_reads_2), path(long_reads), path(assembly_fasta), path(assembly_gfa) ]  
     multiqc_config
     multiqc_logo
     multiqc_methods_description
@@ -46,24 +44,36 @@ workflow METASTRAINS {
     // Align to assemblies //
     /////////////////////////
 
-    // Mix short and long reads into a single channel so that BAM files are independently generated from both if both are supplied
-    ch_reads_for_alignment = ch_short_reads.map { meta, short_reads ->
-        def meta_with_read_type = meta + [read_type: 'short']
-        [meta_with_read_type, short_reads]
-    }.mix(ch_long_reads.map { meta, long_reads ->
-        def meta_with_read_type = meta + [read_type: 'long']
-        [meta_with_read_type, long_reads]
-    })
+    // TODO... only rename the samples if both long and short reads are provided
 
-    // No aligning to GFA
-    ch_input_assembly_fasta_for_alignment = ch_input_assemblies.map { meta, assembly_fasta, _assembly_gfa ->
-        [meta, assembly_fasta]
-    }
+    ch_samplesheet
+
+    ch_input_for_alignment = ch_samplesheet.map { meta, short_reads_1, short_reads_2, long_reads, assembly_fasta, _assembly_gfa ->
+        def reads = []
+        if (short_reads_1 || short_reads_2) {
+            reads = [short_reads_1, short_reads_2]
+        }
+        if (long_reads) {
+            reads = [long_reads]
+        }
+        [meta, reads, assembly_fasta]
+    }.view()
 
     ALIGN_TO_ASSEMBLIES(
-        ch_reads_for_alignment,
-        ch_input_assembly_fasta_for_alignment
+        ch_input_for_alignment
     )
+
+
+    /////////////////////////
+    //    Filter contigs   //
+    /////////////////////////
+    // TODO: Filter contigs...
+
+
+    /////////////////////////
+    //    Call variants    //
+    /////////////////////////
+
 
 
 
