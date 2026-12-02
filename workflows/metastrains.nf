@@ -5,6 +5,8 @@
 */
 include { FASTQC                 } from '../modules/nf-core/fastqc/main'
 include { MULTIQC                } from '../modules/nf-core/multiqc/main'
+include { MINIMAP2_INDEX         } from '../modules/nf-core/minimap2/index/main'
+include { MINIMAP2_ALIGN         } from '../modules/nf-core/minimap2/align/main' 
 include { paramsSummaryMap       } from 'plugin/nf-schema'
 include { paramsSummaryMultiqc   } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pipeline'
@@ -41,6 +43,13 @@ workflow METASTRAINS {
 
     FASTQC(ch_short_reads_for_fastqc)
     ch_multiqc_files = ch_multiqc_files.mix(FASTQC.out.zip.map{ _meta, file -> file })
+
+
+    //
+    // MODULE: Run minimap2
+    //
+
+
 
     //
     // Collate and save software versions
