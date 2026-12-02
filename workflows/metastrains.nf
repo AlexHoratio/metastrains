@@ -10,8 +10,11 @@ include { paramsSummaryMultiqc   } from '../subworkflows/nf-core/utils_nfcore_pi
 include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_metastrains_pipeline'
 
+include { SAMTOOLS_FAIDX } from '../modules/nf-core/samtools/faidx/main' 
+
 include { ALIGN_TO_ASSEMBLIES    } from '../subworkflows/local/align_to_assemblies/main'
 include { CALL_VARIANTS    } from '../subworkflows/local/call_variants/main'
+include { PHASE_HAPLOTYPES    } from '../subworkflows/local/phase_haplotypes/main'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -74,13 +77,43 @@ workflow METASTRAINS {
     //    Call variants    //
     /////////////////////////
 
-    ch_input_for_variant_calling = ch_input_for_alignment 
+    ch_input_for_samtools_faidx = ch_input_for_alignment.map { meta, _reads, assembly_fasta ->
+        [meta, assembly_fasta, []]
+    }
+    
+    SAMTOOLS_FAIDX(
+        ch_input_for_samtools_faidx, 
+        []
+    )
+
+    ch_assembly_fai = SAMTOOLS_FAIDX.out.fai // channel: [ val(meta), [ fai ] ]
+
+    ch_input_for_variant_calling = ch_input_for_alignment
+        .join(ch_assembly_fai)
+        .join(ALIGN_TO_ASSEMBLIES.out.bam)
+        .join(ALIGN_TO_ASSEMBLIES.out.bai)
 
     CALL_VARIANTS(
-        ch_input_for_variant_calling,
-        ALIGN_TO_ASSEMBLIES.out.assembly_fai
-        ALIGN_TO_ASSEMBLIES.out.bam,
-        ALIGN_TO_ASSEMBLIES.out.bai,
+        ch_input_for_variant_calling
+    )
+
+    
+
+    /////////////////////////
+    //   Phase haplotypes  //
+    /////////////////////////
+
+    ch_input_for_phasing = ALIGN_TO_ASSEMBLIES.out.bam
+        .join(ALIGN_TO_ASSEMBLIES.out.bai)
+        .join(CALL_VARIANTS.out.vcf)
+        .join(ch_input_for_variant_calling.map {
+            meta, reads, assembly_fasta, assembly_fai, bam, bai ->
+            [meta, assembly_fasta]
+        })
+        .join(ch_assembly_fai)
+
+    PHASE_HAPLOTYPES(
+        ch_input_for_phasing
     )
 
 

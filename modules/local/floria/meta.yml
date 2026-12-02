@@ -1,0 +1,103 @@
+name: "floria"
+description: Floria is a software package for recovering microbial haplotypes and clustering reads at the strain level from metagenomic sequencing data.
+keywords:
+  - metagenomics
+  - strains
+  - haplotypes
+  - phasing
+  - vcf
+  - bam
+  - reference
+  - variants
+tools:
+  - "floria":
+      description: "Floria is method for recovering strain-level haplotypes and clusters of reads from metagenomic short or long read sequencing data by haplotype phasing."
+      homepage: "https://phase-doc.readthedocs.io/en/latest/index.html"
+      documentation: "https://phase-doc.readthedocs.io/en/latest/index.html"
+      tool_dev_url: "https://github.com/bluenote-1577/floria"
+      doi: "10.1093/bioinformatics/btae252"
+      licence: ["MIT"]
+      identifier: null
+
+input:
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1' ]`
+    - bam:
+        type: file
+        description: Sorted BAM/CRAM/SAM file
+        pattern: "*.{bam,cram,sam}"
+        ontologies:
+          - edam: "http://edamontology.org/format_2572" # BAM
+          - edam: "http://edamontology.org/format_2573" # CRAM
+          - edam: "http://edamontology.org/format_3462" # SAM
+    - vcf:
+        type: file
+        description: VCF file containing variants
+        pattern: "*.vcf"
+        ontologies:
+          - edam: "http://edamontology.org/format_3016" # VCF
+    - ref:
+        type: file
+        description: Reference assembly in FASTA format
+        pattern: "*.{fasta,fna,fa}"
+        ontologies:
+          - edam: "http://edamontology.org/format_1929" # FASTA
+
+output: 
+  bam:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - contig_ploidy_info:
+          type: file
+          description: Contig ploidy information 
+          pattern: "contig_ploidy_info.tsv"
+      - contig_phasing_results:
+          type: directory
+          description: Per-contig phasing results
+          pattern: "*"
+  versions_floria:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - "floria":
+          type: string
+          description: The name of the tool
+      - "floria --version":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - floria:
+          type: string
+          description: The name of the tool
+      - floria --version:
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@AlexHoratio"
+maintainers:
+  - "@AlexHoratio"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/floria:0.0.2--edf02425783e700d
+      build_id: bd-edf02425783e700d_1
+      scan_id: sc-f5d4afc7e84ce710_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/floria:0.0.2--40db78a967da8066
+      build_id: bd-40db78a967da8066_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/11/1145c8809b49b34c6597a5738a1ac3801f56e03bd74c8285a0955a38e2aae276/data
+  conda:
+    linux/amd64:
+      lock_file: modules/local/floria/.conda-lock/linux_amd64-bd-edf02425783e700d_1.txt

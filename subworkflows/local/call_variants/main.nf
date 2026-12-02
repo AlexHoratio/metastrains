@@ -7,28 +7,25 @@ include { FREEBAYES } from '../../../modules/nf-core/freebayes/main'
 workflow CALL_VARIANTS {
 
     take:
-    ch_input_for_variant_calling // channel: [ val(meta), path(reads), path(assembly_fasta) ]
-    ch_assembly_fai // channel: [ val(meta), [ fai ] ]
-    ch_bam // channel: [ val(meta), [ bam ] ]
-    ch_bai // channel: [ val(meta), [ bai ] ]
+    ch_input_for_variant_calling // channel: [ val(meta), path(reads), path(assembly_fasta), path(assembly_fai), path(bam), path(bai) ]
 
     main:
     ch_versions = channel.empty()
 
-    ch_assembly_fasta_for_freebayes = ch_input_for_variant_calling.map { meta, _reads, assembly_fasta ->
-        [meta, assembly_fasta]
+    ch_bam_bai_for_freebayes = ch_input_for_variant_calling.map {
+        meta, _reads, _fa, _fai, bam, bai -> [meta, bam, bai, [], [], []]
     }
 
-    ch_assembly_fai_for_freebayes = ch_assembly_fai.map { meta, fai ->
-        [meta, fai]
+    ch_assembly_fasta_for_freebayes = ch_input_for_variant_calling.map { 
+        meta, _reads, fa, _fai, _bam, _bai -> [meta, fa]
     }
 
-    ch_alignment_for_freebayes = ch_bam.join(ch_bai).map {
-        meta, bam, bai -> [meta, bam, bai, [], [], []]
+    ch_assembly_fai_for_freebayes = ch_input_for_variant_calling.map { 
+        meta, _reads, _fa, fai, _bam, _bai -> [meta, fai]
     }
 
     FREEBAYES (
-        ch_alignment_for_freebayes,
+        ch_bam_bai_for_freebayes,
         ch_assembly_fasta_for_freebayes,
         ch_assembly_fai_for_freebayes,
         [[], []],

@@ -37,6 +37,6 @@ workflow ALIGN_TO_ASSEMBLIES {
     emit:
     bam      = MINIMAP2_ALIGN.out.bam           // channel: [ val(meta), [ bam ] ]
     bai      = MINIMAP2_ALIGN.out.index          // channel: [ val(meta), [ bai ] ]
-    assembly_fai = MINIMAP2_INDEX.out.index  // channel: [ val(meta), [ fai ] ]
+    assembly_mmi = MINIMAP2_INDEX.out.index     // channel: [ val(meta), [ fai ] ]
     versions = ch_versions
 }
