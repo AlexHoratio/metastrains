@@ -4,13 +4,11 @@
 //               https://nf-co.re/join
 // TODO nf-core: A subworkflow SHOULD import at least two modules
 
-include { FLORIA      } from '../../../modules/local/floria/main'
+include { FLORIA } from '../../../modules/local/floria/main'
 
 workflow PHASE_HAPLOTYPES {
-
     take:
     ch_input_for_phasing // channel: [ val(meta), path(bam), path(bai), path(vcf), path(ref), path(ref_fai) ]
-
 
     main:
 

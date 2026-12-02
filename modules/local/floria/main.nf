@@ -2,7 +2,7 @@
 // See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
 
 process FLORIA {
-    tag "$meta.id"
+    tag "${meta.id}"
     label 'process_medium'
 
     conda "${moduleDir}/environment.yml"
@@ -16,9 +16,11 @@ process FLORIA {
     output:
     tuple val(meta), path("${prefix}/contig_ploidy_info.tsv"), emit: contig_ploidy_info
     tuple val(meta), path("${prefix}/*/*.haplosets"), optional: true, emit: haplosets
-    tuple val(meta), path("${prefix}/*/*.vartigs"), optional: true,emit: vartigs
-    tuple val(meta), path("${prefix}/*/reads_without_snps.tsv"), optional: true,emit: reads_without_snps
-    tuple val(meta), path("${prefix}/*/vartig_info.txt"), optional: true,emit: vartig_info
+    tuple val(meta), path("${prefix}/*/*.vartigs"), optional: true, emit: vartigs
+    tuple val(meta), path("${prefix}/*/reads_without_snps.tsv"), optional: true, emit: reads_without_snps
+    tuple val(meta), path("${prefix}/*/vartig_info.txt"), optional: true, emit: vartig_info
+    tuple val(meta), path("${prefix}/*/long_reads/*.fastq"), optional: true, emit: haploset_long_reads
+    tuple val(meta), path("${prefix}/*/short_reads/*.fastq"), optional: true, emit: haploset_short_reads
     tuple val("${task.process}"), val('floria'), eval("floria --version | sed \"s/floria //g\"  "), topic: versions, emit: versions_floria
 
     when:
@@ -33,12 +35,11 @@ process FLORIA {
         -b ${bam} \\
         -v ${vcf} \\
         -r ${ref} \\
-        -t $task.cpus \\
+        -t ${task.cpus} \\
         -o ${prefix} \\
-        $args
+        ${args}
 
     """
-
 
     stub:
     prefix = task.ext.prefix ?: "${meta.id}"

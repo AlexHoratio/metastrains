@@ -1,8 +1,8 @@
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    IMPORT MODULES / SUBWORKFLOWS / FUNCTIONS
+IMPORT MODULES / SUBWORKFLOWS / FUNCTIONS
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-*/
+ */
 include { FASTQC                 } from '../modules/nf-core/fastqc/main'
 include { MULTIQC                } from '../modules/nf-core/multiqc/main'
 include { paramsSummaryMap       } from 'plugin/nf-schema'
@@ -10,22 +10,21 @@ include { paramsSummaryMultiqc   } from '../subworkflows/nf-core/utils_nfcore_pi
 include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_metastrains_pipeline'
 
-include { SAMTOOLS_FAIDX } from '../modules/nf-core/samtools/faidx/main' 
+include { SAMTOOLS_FAIDX         } from '../modules/nf-core/samtools/faidx/main'
 
 include { ALIGN_TO_ASSEMBLIES    } from '../subworkflows/local/align_to_assemblies/main'
-include { CALL_VARIANTS    } from '../subworkflows/local/call_variants/main'
-include { PHASE_HAPLOTYPES    } from '../subworkflows/local/phase_haplotypes/main'
+include { CALL_VARIANTS          } from '../subworkflows/local/call_variants/main'
+include { PHASE_HAPLOTYPES       } from '../subworkflows/local/phase_haplotypes/main'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    RUN MAIN WORKFLOW
+RUN MAIN WORKFLOW
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-*/
+ */
 
 workflow METASTRAINS {
-
     take:
-    ch_samplesheet // channel: [ val(meta), path(short_reads_1), path(short_reads_2), path(long_reads), path(assembly_fasta), path(assembly_gfa) ]  
+    ch_samplesheet              // channel: [ val(meta), path(short_reads_1), path(short_reads_2), path(long_reads), path(assembly_fasta), path(assembly_gfa) ]
     multiqc_config
     multiqc_logo
     multiqc_methods_description
@@ -80,10 +79,10 @@ workflow METASTRAINS {
     ch_input_for_samtools_faidx = ch_input_for_alignment.map { meta, _reads, assembly_fasta ->
         [meta, assembly_fasta, []]
     }
-    
+
     SAMTOOLS_FAIDX(
-        ch_input_for_samtools_faidx, 
-        []
+        ch_input_for_samtools_faidx,
+        [],
     )
 
     ch_assembly_fai = SAMTOOLS_FAIDX.out.fai // channel: [ val(meta), [ fai ] ]
@@ -97,7 +96,7 @@ workflow METASTRAINS {
         ch_input_for_variant_calling
     )
 
-    
+
 
     /////////////////////////
     //   Phase haplotypes  //
@@ -106,10 +105,11 @@ workflow METASTRAINS {
     ch_input_for_phasing = ALIGN_TO_ASSEMBLIES.out.bam
         .join(ALIGN_TO_ASSEMBLIES.out.bai)
         .join(CALL_VARIANTS.out.vcf)
-        .join(ch_input_for_variant_calling.map {
-            meta, reads, assembly_fasta, assembly_fai, bam, bai ->
-            [meta, assembly_fasta]
-        })
+        .join(
+            ch_input_for_variant_calling.map { meta, reads, assembly_fasta, assembly_fai, bam, bai ->
+                [meta, assembly_fasta]
+            }
+        )
         .join(ch_assembly_fai)
 
     PHASE_HAPLOTYPES(
@@ -129,9 +129,9 @@ workflow METASTRAINS {
 
     def topic_versions_string = topic_versions.versions_tuple
         .map { process, tool, version ->
-            [ process[process.lastIndexOf(':')+1..-1], "  ${tool}: ${version}" ]
+            [process[process.lastIndexOf(':') + 1..-1], "  ${tool}: ${version}"]
         }
-        .groupTuple(by:0)
+        .groupTuple(by: 0)
         .map { process, tool_versions ->
             tool_versions.unique().sort()
             "${process}:\n${tool_versions.join('\n')}"
@@ -141,9 +141,9 @@ workflow METASTRAINS {
         .mix(topic_versions_string)
         .collectFile(
             storeDir: "${outdir}/pipeline_info",
-            name: 'nf_core_'  +  'metastrains_software_'  + 'mqc_'  + 'versions.yml',
+            name: 'nf_core_' + 'metastrains_software_' + 'mqc_' + 'versions.yml',
             sort: true,
-            newLine: true
+            newLine: true,
         )
 
     //
@@ -172,12 +172,14 @@ workflow METASTRAINS {
             ]
         }
     )
-    emit:multiqc_report = MULTIQC.out.report.map { _meta, report -> [report] }.toList() // channel: /path/to/multiqc_report.html
-    versions       = ch_versions                 // channel: [ path(versions.yml) ]
+
+    emit:
+    multiqc_report = MULTIQC.out.report.map { _meta, report -> [report] }.toList() // channel: /path/to/multiqc_report.html
+    versions       = ch_versions                                                   // channel: [ path(versions.yml) ]
 }
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    THE END
+THE END
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-*/
+ */
