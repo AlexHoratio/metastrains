@@ -43,7 +43,9 @@ params.fasta = getGenomeAttribute('fasta')
 workflow NFCORE_METASTRAINS {
 
     take:
-    samplesheet // channel: samplesheet read in from --input
+    short_reads // channel: containing short_reads_1 and short_reads_2
+    long_reads  // channel: containing long_reads
+    input_assemblies // channel: containing assembly_fasta and assembly_gfa
 
     main:
 
@@ -51,7 +53,9 @@ workflow NFCORE_METASTRAINS {
     // WORKFLOW: Run pipeline
     //
     METASTRAINS (
-        samplesheet,
+        short_reads,
+        long_reads,
+        input_assemblies,
         params.multiqc_config,
         params.multiqc_logo,
         params.multiqc_methods_description,
@@ -88,7 +92,9 @@ workflow {
     // WORKFLOW: Run main workflow
     //
     NFCORE_METASTRAINS (
-        PIPELINE_INITIALISATION.out.samplesheet
+        PIPELINE_INITIALISATION.out.short_reads,
+        PIPELINE_INITIALISATION.out.long_reads,
+        PIPELINE_INITIALISATION.out.input_assemblies,
     )
     //
     // SUBWORKFLOW: Run completion tasks

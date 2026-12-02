@@ -108,28 +108,29 @@ workflow PIPELINE_INITIALISATION {
     // Create channel from input file provided through params.input
     //
 
-    channel
-        .fromList(samplesheetToList(input, "${projectDir}/assets/schema_input.json"))
-        .map {
-            meta, short_reads_1, short_reads_2 ->
-                if (!short_reads_2) {
-                    return [ meta.id, meta + [ single_end:true ], [ short_reads_1 ] ]
-                } else {
-                    return [ meta.id, meta + [ single_end:false ], [ short_reads_1, short_reads_2 ] ]
-                }
+    ch_samplesheet = channel.fromList(samplesheetToList(input, "${projectDir}/assets/schema_input.json"))
+
+    // TODO: Better validation later...
+
+    ch_short_reads = ch_samplesheet.map{ meta, short_reads_1, short_reads_2, _long_reads, _assembly_fasta, _assembly_gfa ->
+            tuple(meta, short_reads_1, short_reads_2)
         }
-        .groupTuple()
-        .map { samplesheet ->
-            validateInputSamplesheet(samplesheet)
+        .view()
+
+    ch_long_reads = ch_samplesheet.map{ meta, _short_reads_1, _short_reads_2, long_reads, _assembly_fasta, _assembly_gfa ->
+            tuple(meta, long_reads)
         }
-        .map {
-            meta, fastqs ->
-                return [ meta, fastqs.flatten() ]
+        .view()
+
+    ch_input_assemblies = ch_samplesheet.map{ meta, _short_reads_1, _short_reads_2, _long_reads, assembly_fasta, assembly_gfa ->
+            tuple(meta, assembly_fasta, assembly_gfa)
         }
-        .set { ch_samplesheet }
+        .view()
 
     emit:
-    samplesheet = ch_samplesheet
+    short_reads = ch_short_reads
+    long_reads = ch_long_reads
+    input_assemblies = ch_input_assemblies
     versions    = ch_versions
 }
 

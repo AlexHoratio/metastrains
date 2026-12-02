@@ -19,7 +19,9 @@ include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_meta
 workflow METASTRAINS {
 
     take:
-    ch_samplesheet // channel: samplesheet read in from --input
+    ch_short_reads // channel: containing short_reads_1 and short_reads_2
+    ch_long_reads  // channel: containing long_reads
+    ch_input_assemblies // channel: containing assembly_fasta and assembly_gfa
     multiqc_config
     multiqc_logo
     multiqc_methods_description
@@ -32,7 +34,12 @@ workflow METASTRAINS {
     //
     // MODULE: Run FastQC
     //
-    FASTQC(ch_samplesheet)
+
+    ch_short_reads_for_fastqc = ch_short_reads.map { meta, short_reads_1, short_reads_2 -> 
+        tuple(meta, [short_reads_1, short_reads_2])
+    }
+
+    FASTQC(ch_short_reads_for_fastqc)
     ch_multiqc_files = ch_multiqc_files.mix(FASTQC.out.zip.map{ _meta, file -> file })
 
     //
