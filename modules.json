@@ -10,6 +10,11 @@
                         "git_sha": "18eb358065b06f2d3419e37383b002fe7db3da02",
                         "installed_by": ["modules"]
                     },
+                    "freebayes": {
+                        "branch": "master",
+                        "git_sha": "a17065b8b12533f2bb356b981120707c111eb115",
+                        "installed_by": ["modules"]
+                    },
                     "minimap2/align": {
                         "branch": "master",
                         "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",

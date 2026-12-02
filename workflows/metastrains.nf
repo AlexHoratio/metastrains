@@ -11,6 +11,7 @@ include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pi
 include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_metastrains_pipeline'
 
 include { ALIGN_TO_ASSEMBLIES    } from '../subworkflows/local/align_to_assemblies/main'
+include { CALL_VARIANTS    } from '../subworkflows/local/call_variants/main'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -44,20 +45,19 @@ workflow METASTRAINS {
     // Align to assemblies //
     /////////////////////////
 
-    // TODO... only rename the samples if both long and short reads are provided
-
-    ch_samplesheet
-
     ch_input_for_alignment = ch_samplesheet.map { meta, short_reads_1, short_reads_2, long_reads, assembly_fasta, _assembly_gfa ->
         def reads = []
-        if (short_reads_1 || short_reads_2) {
+        if (short_reads_1 && short_reads_2) {
             reads = [short_reads_1, short_reads_2]
+        }
+        else if (short_reads_1) {
+            reads = [short_reads_1]
         }
         if (long_reads) {
             reads = [long_reads]
         }
         [meta, reads, assembly_fasta]
-    }.view()
+    }
 
     ALIGN_TO_ASSEMBLIES(
         ch_input_for_alignment
@@ -74,7 +74,14 @@ workflow METASTRAINS {
     //    Call variants    //
     /////////////////////////
 
+    ch_input_for_variant_calling = ch_input_for_alignment 
 
+    CALL_VARIANTS(
+        ch_input_for_variant_calling,
+        ALIGN_TO_ASSEMBLIES.out.assembly_fai
+        ALIGN_TO_ASSEMBLIES.out.bam,
+        ALIGN_TO_ASSEMBLIES.out.bai,
+    )
 
 
     //
