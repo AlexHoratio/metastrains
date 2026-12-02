@@ -5,12 +5,12 @@
 */
 include { FASTQC                 } from '../modules/nf-core/fastqc/main'
 include { MULTIQC                } from '../modules/nf-core/multiqc/main'
-include { MINIMAP2_INDEX         } from '../modules/nf-core/minimap2/index/main'
-include { MINIMAP2_ALIGN         } from '../modules/nf-core/minimap2/align/main' 
 include { paramsSummaryMap       } from 'plugin/nf-schema'
 include { paramsSummaryMultiqc   } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { softwareVersionsToYAML } from '../subworkflows/nf-core/utils_nfcore_pipeline'
 include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_metastrains_pipeline'
+
+include { ALIGN_TO_ASSEMBLIES    } from '../subworkflows/local/align_to_assemblies/main'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -21,7 +21,7 @@ include { methodsDescriptionText } from '../subworkflows/local/utils_nfcore_meta
 workflow METASTRAINS {
 
     take:
-    ch_short_reads // channel: containing short_reads_1 and short_reads_2
+    ch_short_reads // channel: containing a tuple of short_reads_1 and short_reads_2
     ch_long_reads  // channel: containing long_reads
     ch_input_assemblies // channel: containing assembly_fasta and assembly_gfa
     multiqc_config
@@ -33,21 +33,37 @@ workflow METASTRAINS {
 
     def ch_versions = channel.empty()
     def ch_multiqc_files = channel.empty()
+
     //
-    // MODULE: Run FastQC
+    // UNUSED MODULE: Run FastQC
     //
 
-    ch_short_reads_for_fastqc = ch_short_reads.map { meta, short_reads_1, short_reads_2 -> 
-        tuple(meta, [short_reads_1, short_reads_2])
+    // FASTQC(ch_short_reads)
+    // ch_multiqc_files = ch_multiqc_files.mix(FASTQC.out.zip.map{ _meta, file -> file })
+
+
+    /////////////////////////
+    // Align to assemblies //
+    /////////////////////////
+
+    // Mix short and long reads into a single channel so that BAM files are independently generated from both if both are supplied
+    ch_reads_for_alignment = ch_short_reads.map { meta, short_reads ->
+        def meta_with_read_type = meta + [read_type: 'short']
+        [meta_with_read_type, short_reads]
+    }.mix(ch_long_reads.map { meta, long_reads ->
+        def meta_with_read_type = meta + [read_type: 'long']
+        [meta_with_read_type, long_reads]
+    })
+
+    // No aligning to GFA
+    ch_input_assembly_fasta_for_alignment = ch_input_assemblies.map { meta, assembly_fasta, _assembly_gfa ->
+        [meta, assembly_fasta]
     }
 
-    FASTQC(ch_short_reads_for_fastqc)
-    ch_multiqc_files = ch_multiqc_files.mix(FASTQC.out.zip.map{ _meta, file -> file })
-
-
-    //
-    // MODULE: Run minimap2
-    //
+    ALIGN_TO_ASSEMBLIES(
+        ch_reads_for_alignment,
+        ch_input_assembly_fasta_for_alignment
+    )
 
 
 

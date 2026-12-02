@@ -113,7 +113,7 @@ workflow PIPELINE_INITIALISATION {
     // TODO: Better validation later...
 
     ch_short_reads = ch_samplesheet.map{ meta, short_reads_1, short_reads_2, _long_reads, _assembly_fasta, _assembly_gfa ->
-            tuple(meta, short_reads_1, short_reads_2)
+            tuple(meta, [short_reads_1, short_reads_2])
         }
         .view()
 

@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/nf-core/modules/master/subworkflows/yaml-schema.json
+name: "align_to_assemblies"
+description: Align long and/or short reads to assembly fasta files.
+keywords:
+  - align
+  - sort
+  - bam
+  - sam
+  - cram
+components:
+  - minimap2/index
+  - minimap2/align
+  - samtools/sort
+  - samtools/index
+input:
+  - ch_short_reads:
+      type: file
+      description: |
+        The input channel containing the short reads files
+        Structure: [ val(meta), path(short_reads) ]
+      pattern: "*.{fastq,fq}.gz"
+  - ch_long_reads:
+      type: file
+      description: |
+        The input channel containing the long reads files
+        Structure: [ val(meta), path(long_reads) ]
+      pattern: "*.{fastq,fq}.gz"
+  - ch_input_assembly_fasta:
+      type: file
+      description: |
+        The input channel containing the input assembly fasta files
+        Structure: [ val(meta), path(input_assembly_fasta) ]
+      pattern: "*.{fasta,fa}"
+
+output:
+  - bam:
+      type: file
+      description: |
+        Channel containing BAM files
+        Structure: [ val(meta), path(bam) ]
+      pattern: "*.bam"
+  - bai:
+      type: file
+      description: |
+        Channel containing indexed BAM (BAI) files
+        Structure: [ val(meta), path(bai) ]
+      pattern: "*.bai"
+  - versions:
+      type: file
+      description: |
+        File containing software versions
+        Structure: [ path(versions.yml) ]
+      pattern: "versions.yml"
+authors:
+  - "@AlexHoratio"
+maintainers:
+  - "@AlexHoratio"
