@@ -35,13 +35,6 @@ workflow METASTRAINS {
     def ch_versions = channel.empty()
     def ch_multiqc_files = channel.empty()
 
-    //
-    // UNUSED MODULE: Run FastQC
-    //
-
-    // FASTQC(ch_short_reads)
-    // ch_multiqc_files = ch_multiqc_files.mix(FASTQC.out.zip.map{ _meta, file -> file })
-
 
     /////////////////////////
     // Align to assemblies //
@@ -106,7 +99,7 @@ workflow METASTRAINS {
         .join(ALIGN_TO_ASSEMBLIES.out.bai)
         .join(CALL_VARIANTS.out.vcf)
         .join(
-            ch_input_for_variant_calling.map { meta, reads, assembly_fasta, assembly_fai, bam, bai ->
+            ch_input_for_variant_calling.map { meta, _reads, assembly_fasta, _assembly_fai, _bam, _bai ->
                 [meta, assembly_fasta]
             }
         )

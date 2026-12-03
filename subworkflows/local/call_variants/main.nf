@@ -11,6 +11,8 @@ workflow CALL_VARIANTS {
     main:
     ch_versions = channel.empty()
 
+    // TODO.. add longshot (maybe Clair3)
+
     ch_bam_bai_for_freebayes = ch_input_for_variant_calling.map { meta, _reads, _fa, _fai, bam, bai ->
         [meta, bam, bai, [], [], []]
     }

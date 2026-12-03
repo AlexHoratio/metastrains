@@ -3,34 +3,29 @@ name: "align_to_assemblies"
 description: Align long and/or short reads to assembly fasta files.
 keywords:
   - align
-  - sort
   - bam
-  - sam
-  - cram
+  - minimap2
+  - reference
+  - reads
+  - fastq
 components:
   - minimap2/index
   - minimap2/align
-  - samtools/sort
-  - samtools/index
 input:
-  - ch_short_reads:
-      type: file
-      description: |
-        The input channel containing the short reads files
-        Structure: [ val(meta), path(short_reads) ]
-      pattern: "*.{fastq,fq}.gz"
-  - ch_long_reads:
-      type: file
-      description: |
-        The input channel containing the long reads files
-        Structure: [ val(meta), path(long_reads) ]
-      pattern: "*.{fastq,fq}.gz"
-  - ch_input_assembly_fasta:
-      type: file
-      description: |
-        The input channel containing the input assembly fasta files
-        Structure: [ val(meta), path(input_assembly_fasta) ]
-      pattern: "*.{fasta,fa}"
+  - ch_input_for_alignment: 
+      description: A channel containing read files in .fastq format with reference data to align to.
+      structure:
+        - meta: 
+          type: map
+          description: Metadata map
+        - reads:
+          type: file
+          description: A tuple of two (gzipped) short-read .fastq files (for paired-end data), one short-read .fastq file (for single-end data), or one long-read .fastq file.
+          pattern: "*.{fastq,fq}.gz"
+        - assembly_fasta:
+          type: file
+          description: A reference assembly fasta file to align reads to.
+          pattern: "*.{fasta,fa}"
 
 output:
   - bam:
@@ -45,6 +40,12 @@ output:
         Channel containing indexed BAM (BAI) files
         Structure: [ val(meta), path(bai) ]
       pattern: "*.bai"
+  - assembly_mmi:
+      type: file
+      description: |
+        Channel containing minimap2 index (.mmi) files
+        Structure: [ val(meta), path(assembly_mmi) ]
+      pattern: "*.mmi"
   - versions:
       type: file
       description: |

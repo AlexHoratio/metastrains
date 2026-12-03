@@ -21,7 +21,7 @@ process FLORIA {
     tuple val(meta), path("${prefix}/*/vartig_info.txt"), optional: true, emit: vartig_info
     tuple val(meta), path("${prefix}/*/long_reads/*.fastq"), optional: true, emit: haploset_long_reads
     tuple val(meta), path("${prefix}/*/short_reads/*.fastq"), optional: true, emit: haploset_short_reads
-    tuple val("${task.process}"), val('floria'), eval("floria --version | sed \"s/floria //g\"  "), topic: versions, emit: versions_floria
+    tuple val("${task.process}"), val('floria'), eval("floria --version | sed \"s/floria //g\""), topic: versions, emit: versions_floria
 
     when:
     task.ext.when == null || task.ext.when

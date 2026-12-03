@@ -27,12 +27,16 @@ input:
           e.g. `[ id:'sample1' ]`
     - bam:
         type: file
-        description: Sorted BAM/CRAM/SAM file
-        pattern: "*.{bam,cram,sam}"
+        description: Sorted BAM file
+        pattern: "*.{bam}"
         ontologies:
           - edam: "http://edamontology.org/format_2572" # BAM
-          - edam: "http://edamontology.org/format_2573" # CRAM
-          - edam: "http://edamontology.org/format_3462" # SAM
+    - bai:
+        type: file
+        description: BAM file index
+        pattern: "*.{bai}"
+        ontologies:
+          - edam: "http://edamontology.org/format_3327" # BAI
     - vcf:
         type: file
         description: VCF file containing variants
@@ -45,30 +49,69 @@ input:
         pattern: "*.{fasta,fna,fa}"
         ontologies:
           - edam: "http://edamontology.org/format_1929" # FASTA
+    - ref_fai:
+        type: file
+        description: Reference assembly index (.fai)
+        pattern: "*.fai"
 
 output: 
-  bam:
-    - - meta:
-          type: map
-          description: |
-            Groovy Map containing sample information
-            e.g. `[ id:'sample1' ]`
-      - contig_ploidy_info:
-          type: file
-          description: Contig ploidy information 
-          pattern: "contig_ploidy_info.tsv"
-      - contig_phasing_results:
-          type: directory
-          description: Per-contig phasing results
-          pattern: "*"
-  versions_floria:
+  - - meta:
+        type: map
+        description: Metadata map
+    - contig_ploidy_info:
+        type: file
+        description: Contig ploidy information 
+        pattern: "contig_ploidy_info.tsv"
+  - - meta: 
+        type: map
+        description: Metadata map  
+    - haplosets:
+      type: file
+      description: Haplosets of reads for each contig
+      pattern: "*.haplosets"
+  - - meta: 
+        type: map
+        description: Metadata map  
+    - vartigs:
+      type: file
+      description: Vartigs definitions for each contig.
+      pattern: "*.vartigs"
+  - - meta: 
+        type: map
+        description: Metadata map  
+    - reads_without_snps:
+      type: file
+      description: Reads without SNPs for each contig.
+      pattern: "reads_without_snps.tsv"
+  - - meta: 
+        type: map
+        description: Metadata map  
+    - vartig_info:
+      type: file
+      description: Vartig information for each contig.
+      pattern: "vartig_info.tsv"
+  - - meta: 
+        type: map
+        description: Metadata map  
+    - haploset_long_reads:
+      type: file
+      description: Long reads associated with each haploset.
+      pattern: "*.fastq"
+  - - meta: 
+        type: map
+        description: Metadata map  
+    - haploset_short_reads:
+      type: file
+      description: Short reads associated with each haploset.
+      pattern: "*.fastq"
+  - versions_floria:
     - - "${task.process}":
           type: string
           description: The name of the process
       - "floria":
           type: string
           description: The name of the tool
-      - "floria --version":
+      - "floria --version | sed \"s/floria //g\"":
           type: eval
           description: The expression to obtain the version of the tool
 
@@ -80,7 +123,7 @@ topics:
       - floria:
           type: string
           description: The name of the tool
-      - floria --version:
+      - floria --version | sed \"s/floria //g\":
           type: eval
           description: The expression to obtain the version of the tool
 authors:

@@ -12,6 +12,8 @@ workflow PHASE_HAPLOTYPES {
 
     main:
 
+    // TODO.... add strainy too
+
     FLORIA(
         ch_input_for_phasing
     )
