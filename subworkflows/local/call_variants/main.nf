@@ -3,6 +3,7 @@
 //
 
 include { FREEBAYES } from '../../../modules/nf-core/freebayes/main'
+include { LONGSHOT } from '../../../modules/local/longshot/main'
 
 workflow CALL_VARIANTS {
     take:
@@ -33,10 +34,30 @@ workflow CALL_VARIANTS {
         [[], []],
         [[], []],
     )
+    ch_versions = ch_versions.mix(FREEBAYES.out.versions_freebayes)
+
+    ch_freebayes_vcf = FREEBAYES.out.vcf.map{meta, vcf -> 
+        def new_meta = meta + [variant_caller: 'FREEBAYES']
+        [new_meta, vcf]
+    }
+
+
+    LONGSHOT(
+        ch_input_for_variant_calling.map { meta, _reads, fa, fai, bam, bai ->
+            [meta, bam, bai, fa, fai]
+        }
+    )
+    ch_versions = ch_versions.mix(LONGSHOT.out.versions_longshot)
+
+    ch_longshot_vcf = LONGSHOT.out.vcf.map{meta, vcf -> 
+        def new_meta = meta + [variant_caller: 'LONGSHOT']
+        [new_meta, vcf]
+    }
+
+
+    ch_vcf = ch_freebayes_vcf.mix(ch_longshot_vcf)
 
     emit:
-
-    // TODO.... add different callers and make sure caller identity is passed
-    vcf      = FREEBAYES.out.vcf // channel: [ val(meta), [ vcf ] ]
+    vcf      = ch_vcf // channel: [ val(meta), path(vcf) ]
     versions = ch_versions
 }

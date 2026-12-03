@@ -91,22 +91,29 @@ workflow METASTRAINS {
 
 
 
+
+
     /////////////////////////
     //   Phase haplotypes  //
     /////////////////////////
 
-    ch_input_for_phasing = ALIGN_TO_ASSEMBLIES.out.bam
-        .join(ALIGN_TO_ASSEMBLIES.out.bai)
-        .join(CALL_VARIANTS.out.vcf)
-        .join(
+    ch_input_for_phasing_2 = CALL_VARIANTS.out.vcf
+        .map { meta, vcf -> [[id: meta.id], meta, vcf] }
+        .combine(ALIGN_TO_ASSEMBLIES.out.bam, by:0)
+        .combine(ALIGN_TO_ASSEMBLIES.out.bai, by:0)
+        .combine(
             ch_input_for_variant_calling.map { meta, _reads, assembly_fasta, _assembly_fai, _bam, _bai ->
                 [meta, assembly_fasta]
-            }
+            }, by:0
         )
-        .join(ch_assembly_fai)
+        .combine(ch_assembly_fai, by:0)
+        .map {
+            _meta_id, meta, vcf, bam, bai, fa, fai ->
+            [meta, bam, bai, vcf, fa, fai]
+        }
 
     PHASE_HAPLOTYPES(
-        ch_input_for_phasing
+        ch_input_for_phasing_2
     )
 
 

@@ -1,0 +1,99 @@
+name: "longshot"
+description: write your description here
+keywords:
+  - sort
+  - example
+  - genomics
+tools:
+  ## TODO nf-core: Add a description and other details for the software below
+  - "longshot":
+      description: "Diploid SNV caller for error-prone reads."
+      homepage: "None"
+      documentation: "None"
+      tool_dev_url: "https://github.com/pjedge/longshot"
+      doi: ""
+      licence: ["MIT"]
+      identifier: biotools:longshot
+
+input:
+  ### TODO nf-core: Add a description of all of the variables used as input
+  - - meta:
+        type: map
+        description: |
+          Groovy Map containing sample information
+          e.g. `[ id:'sample1' ]`
+    - bam:
+        type: file
+        description: Sorted BAM/CRAM/SAM file
+        pattern: "*.{bam,cram,sam}"
+        ontologies:
+          - edam: "http://edamontology.org/format_2572" # BAM
+          - edam: "http://edamontology.org/format_2573" # CRAM
+          - edam: "http://edamontology.org/format_3462" # SAM
+
+output:
+  ### TODO nf-core: Add a description of all of the variables used as output
+  bam:
+    - - meta:
+          type: map
+          description: |
+            Groovy Map containing sample information
+            e.g. `[ id:'sample1' ]`
+      - "*.bam":
+          type: file
+          description: Sorted BAM/CRAM/SAM file
+          pattern: "*.{bam,cram,sam}"
+          ontologies:
+            - edam: "http://edamontology.org/format_2572" # BAM
+            - edam: "http://edamontology.org/format_2573" # CRAM
+            - edam: "http://edamontology.org/format_3462" # SAM
+  versions_longshot:
+    - - "${task.process}":
+          type: string
+          description: The name of the process
+      - "longshot":
+          type: string
+          description: The name of the tool
+      - "longshot --version":
+          type: eval
+          description: The expression to obtain the version of the tool
+
+topics:
+  versions:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - longshot:
+          type: string
+          description: The name of the tool
+      - longshot --version:
+          type: eval
+          description: The expression to obtain the version of the tool
+authors:
+  - "@AlexHoratio"
+maintainers:
+  - "@AlexHoratio"
+containers:
+  docker:
+    linux/amd64:
+      name: community.wave.seqera.io/library/longshot:1.0.0--fe55246915212f7a
+      build_id: bd-fe55246915212f7a_1
+      scan_id: sc-7ab6270a62e1d791_1
+    linux/arm64:
+      name: community.wave.seqera.io/library/longshot:1.0.0--15144b46a2d74d4a
+      build_id: bd-15144b46a2d74d4a_1
+      scan_id: sc-f40159074d6b6fc3_1
+  singularity:
+    linux/amd64:
+      name: oras://community.wave.seqera.io/library/longshot:1.0.0--95d885c51f3fb37a
+      build_id: bd-95d885c51f3fb37a_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/f0/f0e0b773c57a742dff2f62ed98a07d9200573e9b6b729fb9557106a9d6f1ef7a/data
+    linux/arm64:
+      name: oras://community.wave.seqera.io/library/longshot:1.0.0--a880bb910657c567
+      build_id: bd-a880bb910657c567_1
+      https: https://community-cr-prod.seqera.io/docker/registry/v2/blobs/sha256/62/6298a12f95c8a5044cdf1813fe87ffba0069d371a99c1cab1a6e1cb7c3fe7b18/data
+  conda:
+    linux/amd64:
+      lock_file: modules/local/longshot/.conda-lock/linux_amd64-bd-fe55246915212f7a_1.txt
+    linux/arm64:
+      lock_file: modules/local/longshot/.conda-lock/linux_arm64-bd-15144b46a2d74d4a_1.txt
